@@ -434,11 +434,12 @@ class YahooSource(LeagueSource):
             )
 
         token = self._load_token()
-        if token is None and not self._token_file.exists():
+        if token is None:
             raise FileNotFoundError(
                 f"No Yahoo OAuth token found at {self._token_file}.\n"
                 "Run the one-time auth setup:\n"
-                "    cd backend && python3 -m sources.yahoo_auth"
+                "    cd backend && python3 -m sources.yahoo_auth\n"
+                "Or set YAHOO_OAUTH_TOKEN env var with the JSON token contents."
             )
 
         q = YahooFantasySportsQuery(
@@ -460,6 +461,14 @@ class YahooSource(LeagueSource):
     # ------------------------------------------------------------------
 
     def _load_token(self) -> dict | None:
+        # 1. Try env var first (used in Cloud Run / production)
+        env_token = os.environ.get("YAHOO_OAUTH_TOKEN")
+        if env_token:
+            try:
+                return json.loads(env_token)
+            except Exception as e:
+                logger.warning(f"Could not parse YAHOO_OAUTH_TOKEN env var: {e}")
+        # 2. Fall back to local file (used in development)
         if self._token_file.exists():
             try:
                 return json.loads(self._token_file.read_text())
@@ -468,8 +477,10 @@ class YahooSource(LeagueSource):
         return None
 
     def _save_token(self, token: dict) -> None:
-        self._token_file.parent.mkdir(parents=True, exist_ok=True)
-        self._token_file.write_text(json.dumps(token, indent=2))
+        # Only write to file in development (file-based token)
+        if not os.environ.get("YAHOO_OAUTH_TOKEN"):
+            self._token_file.parent.mkdir(parents=True, exist_ok=True)
+            self._token_file.write_text(json.dumps(token, indent=2))
 
     # ------------------------------------------------------------------
     # Internal: team ID detection
