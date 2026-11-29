@@ -1,6 +1,6 @@
 import type { LineupResponse, RosterResponse, WaiversResponse, BacktestResponse, TeamInfo, MatchupPlayersResponse, AssistantResponse } from './types'
 
-const BASE = '/api'
+const BASE = `${import.meta.env.VITE_API_URL ?? ''}/api`
 
 function weekParam(week?: number | null) {
   return week != null ? `?week=${week}` : ''
