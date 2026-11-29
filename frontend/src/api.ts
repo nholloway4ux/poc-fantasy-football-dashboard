@@ -32,4 +32,5 @@ export const api = {
   assistant:       (week?: number | null) => get<AssistantResponse>(`/assistant${weekParam(week)}`),
   chat: (messages: { role: string; content: string }[], week?: number | null) =>
     post<{ reply: string }>('/assistant/chat', { messages, week }),
+  status: () => get<{ current_week: number; current_season: number; source: string }>('/status'),
 }
