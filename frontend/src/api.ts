@@ -1,6 +1,8 @@
 import type { LineupResponse, RosterResponse, WaiversResponse, BacktestResponse, TeamInfo, MatchupPlayersResponse, AssistantResponse } from './types'
 
-const BASE = 'https://poc-fantasy-football-dashboard-git-286459276171.us-central1.run.app/api'
+const BASE = import.meta.env.DEV
+  ? '/api'   // local: Vite proxies /api → localhost:8000
+  : 'https://poc-fantasy-football-dashboard-git-286459276171.us-central1.run.app/api'
 
 function weekParam(week?: number | null) {
   return week != null ? `?week=${week}` : ''

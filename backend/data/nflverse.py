@@ -123,6 +123,21 @@ def teams() -> pl.DataFrame:
     return _load(key)
 
 
+def depth_charts(seasons: list[int]) -> pl.DataFrame:
+    """NFL depth charts — most recent entry per player/position slot."""
+    key = _seasons_key("depth_charts", seasons)
+    if not _is_fresh(key):
+        print(f"[nflverse] downloading depth_charts {seasons}…")
+        import nflreadpy as nfl
+        df = nfl.load_depth_charts(seasons=seasons)
+        # Keep only the latest snapshot per player+position slot
+        latest_dt = df["dt"].max()
+        df = df.filter(pl.col("dt") == latest_dt)
+        _save(key, df)
+        print("[nflverse] cached.")
+    return _load(key)
+
+
 def team_def_stats(seasons: list[int]) -> pl.DataFrame:
     """Team defensive stats per week, with points_allowed joined from schedules.
 

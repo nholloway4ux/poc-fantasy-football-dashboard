@@ -261,7 +261,10 @@ def _project_player(
             injury_factor=inj, on_bye=on_bye, confidence='low',
         )
 
-    # History: most recent regular-season games before this week
+    # History: most recent regular-season games before this week.
+    # Deduplicate by week (nflverse can produce duplicate rows for mid-season
+    # transactions); keep the first row per week after sorting descending so
+    # we always use the most recent entry for a given week.
     hist = (
         stats_df
         .filter(
@@ -269,6 +272,8 @@ def _project_player(
             (pl.col('week') < week) &
             (pl.col('season_type') == 'REG')
         )
+        .sort('week', descending=True)
+        .unique(subset=['week'], keep='first')
         .sort('week', descending=True)
         .to_dicts()
     )
@@ -334,6 +339,8 @@ def _project_team_def(
             (pl.col('week') < week) &
             (pl.col('season_type') == 'REG')
         )
+        .sort('week', descending=True)
+        .unique(subset=['week'], keep='first')
         .sort('week', descending=True)
         .to_dicts()
     )
@@ -437,15 +444,28 @@ def project_roster(roster: list[dict], season: int, week: int) -> list[dict]:
                 matchup_table=matchup_table,
             )
 
+        # If Yahoo supplied its own projection, use that as the displayed value
+        # (it reflects their injury/news-aware forecast). Still apply our
+        # injury/bye multiplier so OUT/IR players correctly show 0.
+        # Fall back to our model when Yahoo's value is 0 (new player, FA, ManualSource).
+        yahoo_proj = float(p.get('yahoo_projected') or 0.0)
+        inj_mult   = proj['injury_factor']
+        on_bye_flag = proj['on_bye']
+
+        if yahoo_proj > 0 and not on_bye_flag:
+            display_proj = round(yahoo_proj * inj_mult, 2)
+        else:
+            display_proj = proj['projection']
+
         results.append({
             **p,
-            'projected_points': proj['projection'],
+            'projected_points': display_proj,
             'floor':            proj['floor'],
             'ceiling':          proj['ceiling'],
             'games_used':       proj['games_used'],
             'matchup_factor':   proj['matchup_factor'],
             'confidence':       proj['confidence'],
-            'on_bye':           proj['on_bye'],
+            'on_bye':           on_bye_flag,
         })
 
     return results

@@ -260,16 +260,36 @@ function TypingIndicator() {
   )
 }
 
+const STORAGE_KEY = (week: number | null) => `assistant_chat_w${week ?? 0}`
+
 function ChatSection({ initialSummary, week }: { initialSummary: string; week: number | null }) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'assistant', content: initialSummary },
-  ])
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY(week))
+      if (saved) return JSON.parse(saved) as ChatMessage[]
+    } catch { /* ignore */ }
+    return [{ role: 'assistant', content: initialSummary }]
+  })
   const [input, setInput]       = useState('')
   const [sending, setSending]   = useState(false)
   const bottomRef               = useRef<HTMLDivElement>(null)
 
+  // Persist messages whenever they change
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY(week), JSON.stringify(messages))
+    } catch { /* ignore */ }
+  }, [messages, week])
+
   // Reset chat when week changes
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY(week))
+      if (saved) {
+        setMessages(JSON.parse(saved) as ChatMessage[])
+        return
+      }
+    } catch { /* ignore */ }
     setMessages([{ role: 'assistant', content: initialSummary }])
     setInput('')
   }, [week])
@@ -309,6 +329,19 @@ function ChatSection({ initialSummary, week }: { initialSummary: string; week: n
         <div style={{ flex: 1, height: '0.5px', background: 'rgba(255,255,255,0.08)' }} />
         <span className="text-[11px] font-semibold px-2" style={{ color: '#636366' }}>ASK A FOLLOW-UP</span>
         <div style={{ flex: 1, height: '0.5px', background: 'rgba(255,255,255,0.08)' }} />
+        {messages.length > 1 && (
+          <button
+            onClick={() => {
+              const reset = [{ role: 'assistant' as const, content: initialSummary }]
+              setMessages(reset)
+              localStorage.removeItem(STORAGE_KEY(week))
+            }}
+            className="text-[11px] px-2 py-0.5 rounded-full shrink-0"
+            style={{ color: '#636366', border: '0.5px solid rgba(255,255,255,0.1)' }}
+          >
+            Clear
+          </button>
+        )}
       </div>
 
       {/* Message history */}
@@ -438,17 +471,31 @@ function LoadingScreen() {
 // ---------------------------------------------------------------------------
 // Main page
 // ---------------------------------------------------------------------------
+const DATA_KEY = (week: number | null) => `assistant_data_w${week ?? 0}`
+
 export function AssistantPage() {
-  const [data, setData]       = useState<AssistantResponse | null>(null)
-  const [error, setError]     = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
   const { week } = useWeek()
 
-  // Reset to idle whenever the week changes
+  const [data, setData] = useState<AssistantResponse | null>(() => {
+    try {
+      const saved = localStorage.getItem(DATA_KEY(week))
+      if (saved) return JSON.parse(saved) as AssistantResponse
+    } catch { /* ignore */ }
+    return null
+  })
+  const [error, setError]     = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  // When week changes, restore saved data for that week (or reset to idle)
   useEffect(() => {
-    setData(null)
     setError(null)
     setLoading(false)
+    try {
+      const saved = localStorage.getItem(DATA_KEY(week))
+      setData(saved ? (JSON.parse(saved) as AssistantResponse) : null)
+    } catch {
+      setData(null)
+    }
   }, [week])
 
   const analyze = () => {
@@ -456,7 +503,10 @@ export function AssistantPage() {
     setLoading(true)
     setError(null)
     api.assistant(week)
-      .then(setData)
+      .then((d) => {
+        setData(d)
+        try { localStorage.setItem(DATA_KEY(week), JSON.stringify(d)) } catch { /* ignore */ }
+      })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false))
   }

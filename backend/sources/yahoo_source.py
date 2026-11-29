@@ -212,7 +212,8 @@ class YahooSource(LeagueSource):
                 count = min(25, max_per_position - fetched)
                 url = (
                     f"https://fantasysports.yahooapis.com/fantasy/v2/league/"
-                    f"{league_key}/players;status=A;position={ypos};start={start};count={count}"
+                    f"{league_key}/players;status=A;position={ypos}"
+                    f";start={start};count={count}"
                 )
                 try:
                     raw = self._query.query(url, ["league", "players"])
@@ -265,19 +266,12 @@ class YahooSource(LeagueSource):
 
         chosen = effective_week if effective_week != current_week else "current"
 
-        # Fetch MY roster for the specific week (same logic as opponent)
         my_players: list[dict] = []
         try:
             raw = self._query.get_team_roster_player_info_by_week(my_id, chosen)
             my_players = [self._player_dict(p, opp_map, gsis_map) for p in raw]
         except Exception as e:
             logger.warning(f"Could not fetch my roster for week {effective_week}: {e}")
-            if chosen != "current":
-                try:
-                    raw = self._query.get_team_roster_player_info_by_week(my_id, "current")
-                    my_players = [self._player_dict(p, opp_map, gsis_map) for p in raw]
-                except Exception as e2:
-                    logger.warning(f"Fallback my roster also failed: {e2}")
             if not my_players:
                 my_players = self.get_roster()
 
@@ -288,12 +282,6 @@ class YahooSource(LeagueSource):
                 opp_players = [self._player_dict(p, opp_map, gsis_map) for p in raw]
             except Exception as e:
                 logger.warning(f"Could not fetch opponent roster for week {effective_week}: {e}")
-                if chosen != "current":
-                    try:
-                        raw = self._query.get_team_roster_player_info_by_week(opp_id, "current")
-                        opp_players = [self._player_dict(p, opp_map, gsis_map) for p in raw]
-                    except Exception as e2:
-                        logger.warning(f"Fallback opponent roster also failed: {e2}")
 
         result = {
             "my_players":       my_players,
@@ -536,17 +524,35 @@ class YahooSource(LeagueSource):
         return self._cache[key]
 
     def _gsis_map(self, season: int) -> dict[tuple[str, str], str]:
-        """Build {(lower_name, team_abbr): gsis_id} from nflverse player_stats for name matching."""
+        """Build name/team → gsis_id lookup from nflverse player_stats.
+
+        Stores two keys per player so Yahoo lookups have two chances to match:
+          1. (full_display_name, team)  e.g. ("matthew stafford", "LAR")
+          2. (last_name, team)          e.g. ("stafford", "LAR")  ← fallback
+
+        Sorts descending by week before dedup so we always use the most recent team.
+        """
         key = "gsis_map"
         if key not in self._cache:
             stats = nflverse.player_stats([season])
+            deduped = (
+                stats
+                .sort("week", descending=True)
+                .unique(subset=["player_id"], keep="first")
+            )
             m: dict[tuple[str, str], str] = {}
-            for row in stats.unique(subset=["player_id"]).to_dicts():
+            for row in deduped.to_dicts():
                 pid  = row.get("player_id", "")
-                name = (row.get("player_name", "") or row.get("player_display_name", "") or "").lower()
+                name = (row.get("player_display_name", "") or row.get("player_name", "") or "").strip().lower()
                 team = (row.get("recent_team", "") or row.get("team", "") or "").upper()
-                if pid and name and team:
-                    m[(name, team)] = pid
+                if not pid or not name or not team:
+                    continue
+                # Primary key: full display name
+                m[(name, team)] = pid
+                # Fallback key: last name only (don't overwrite a full-name entry)
+                last = name.split()[-1]
+                if (last, team) not in m:
+                    m[(last, team)] = pid
             self._cache[key] = m
         return self._cache[key]
 
@@ -629,10 +635,16 @@ class YahooSource(LeagueSource):
         if pos == "DEF":
             player_id = f"def-{team_abbr.lower()}"
         else:
-            # Try to match Yahoo player name → nflverse GSIS ID
-            full_name = player.full_name or ""
-            lookup = (full_name.lower(), team_abbr)
-            player_id = gsis_map.get(lookup, f"yahoo-{player.player_id}")
+            full_name = (player.full_name or "").strip()
+            last_name = full_name.split()[-1] if full_name else ""
+            # 1. Try exact full-name + team match
+            player_id = gsis_map.get((full_name.lower(), team_abbr))
+            # 2. Fall back to last-name + team (handles minor name format differences)
+            if not player_id and last_name:
+                player_id = gsis_map.get((last_name.lower(), team_abbr))
+            # 3. Synthetic ID as last resort (model will use position defaults)
+            if not player_id:
+                player_id = f"yahoo-{player.player_id}"
 
         headshot = player.image_url or None
         if not headshot:
@@ -658,6 +670,10 @@ class YahooSource(LeagueSource):
         logger.debug("selected_position raw=%r → sp=%r → is_starter=%s  player=%s",
                      sp_raw, sp, is_starter, player.full_name)
 
+        # Yahoo's own projection (pre-game forecast); 0 when not yet available
+        yahoo_proj = float(getattr(player, "player_projected_points_value", None) or 0.0)
+        actual_pts = float(player.player_points_value or 0.0)
+
         return {
             "player_id":          player_id,
             "player_name":        player.full_name or "",
@@ -665,10 +681,9 @@ class YahooSource(LeagueSource):
             "eligible_positions": self._norm_eligible(player),
             "team":               team_abbr,
             "opponent":           opp_map.get(team_abbr, ""),
-            "projected_points":   float(player.player_points_value or 0.0),
-            # actual_points = Yahoo's real scored points for the current week
-            # (player_points_value is actual scored, overwritten by model in project_roster)
-            "actual_points":      float(player.player_points_value or 0.0),
+            "projected_points":   yahoo_proj,  # will be refined by project_roster
+            "yahoo_projected":    yahoo_proj,  # preserved so project_roster can use it
+            "actual_points":      actual_pts,
             "stats_line":         self._build_stats_line(player, pos),
             "status":             self._norm_status(player.status or ""),
             "headshot_url":       headshot or getattr(player, "headshot_url", None),

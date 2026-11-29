@@ -178,8 +178,118 @@ _LEAGUE_RULES = (
     "  Critical constraint: if a player is on bye, injured (OUT/IR/Doubtful), or being dropped,\n"
     "  a viable replacement at that exact position must exist on the bench or in free agency\n"
     "  before recommending the move. Never leave a lineup slot empty.\n"
-    "  When the bench is full (3 players), any add requires a drop."
+    "  When the bench is full (3 players), any add requires a drop.\n"
+    "  Depth chart rule: players marked 'BACKUP #2+' are NFL backups — do NOT recommend\n"
+    "  adding a backup unless their starter is confirmed OUT/IR/Doubtful. Always prefer\n"
+    "  NFL starters or players without a backup flag."
 )
+
+# ---------------------------------------------------------------------------
+# Context helpers for AI prompts
+# ---------------------------------------------------------------------------
+
+def _build_depth_lookup(season: int) -> dict[str, int]:
+    """Return {gsis_id: depth_rank} where 1 = NFL starter, 2+ = backup.
+
+    Uses the most recent depth chart snapshot. For players who appear in
+    multiple position slots (e.g. WR who also returns kicks), we take the
+    best (lowest) rank across all slots.
+    """
+    import polars as pl
+
+    df = nflverse.depth_charts([season])
+    if df.is_empty():
+        return {}
+
+    # Aggregate: per player, take their best (lowest) pos_rank across all slots
+    best = (
+        df
+        .filter(pl.col("gsis_id").is_not_null() & (pl.col("gsis_id") != ""))
+        .group_by("gsis_id")
+        .agg(pl.col("pos_rank").min().alias("depth_rank"))
+    )
+    return {row["gsis_id"]: row["depth_rank"] for row in best.to_dicts()}
+
+
+def _matchup_label(factor: float, pos: str) -> str:
+    """Convert matchup factor to a human-readable label."""
+    pct  = (factor - 1.0) * 100
+    sign = "+" if pct >= 0 else ""
+    if factor >= 1.20:
+        return f"great matchup ({sign}{pct:.0f}% pts allowed vs {pos})"
+    elif factor >= 1.10:
+        return f"good matchup ({sign}{pct:.0f}% vs {pos})"
+    elif factor >= 0.90:
+        return f"avg matchup ({sign}{pct:.0f}% vs {pos})"
+    elif factor >= 0.80:
+        return f"tough matchup ({sign}{pct:.0f}% vs {pos})"
+    else:
+        return f"very tough matchup ({sign}{pct:.0f}% vs {pos})"
+
+
+def _weather_str(team: str, week: int, sched_df) -> str:
+    """Short weather / venue string for a team's game this week."""
+    import polars as pl
+    rows = sched_df.filter(
+        (pl.col("week") == week) &
+        ((pl.col("home_team") == team) | (pl.col("away_team") == team))
+    ).to_dicts()
+    if not rows:
+        return ""
+    r    = rows[0]
+    roof = (r.get("roof") or "").lower()
+    if roof in ("dome", "closed", "retractable"):
+        return "dome (weather N/A)"
+    parts: list[str] = []
+    try:
+        temp = r.get("temp")
+        if temp is not None:
+            parts.append(f"{int(float(temp))}°F")
+    except (TypeError, ValueError):
+        pass
+    try:
+        wind = r.get("wind")
+        if wind is not None:
+            w = int(float(wind))
+            if w >= 10:
+                parts.append(f"{w}mph wind")
+    except (TypeError, ValueError):
+        pass
+    desc = (r.get("weather") or "").strip()
+    if desc and not parts:
+        parts.append(desc[:40])
+    return ", ".join(parts) if parts else "outdoor"
+
+
+def _build_recent_scores(stats_df, week: int, league: dict, n: int = 4) -> dict:
+    """Pre-compute last n game fantasy scores for every player keyed by player_id."""
+    import polars as pl
+    from scoring import score as _score
+    from data.nflverse import to_scoring_stats
+
+    recent = (
+        stats_df
+        .filter(
+            (pl.col("week") >= max(1, week - n - 1)) &
+            (pl.col("week") < week) &
+            (pl.col("season_type") == "REG")
+        )
+        .sort("week", descending=True)
+        .to_dicts()
+    )
+    out: dict[str, list[float]] = {}
+    for row in recent:
+        pid = row.get("player_id") or ""
+        if not pid or len(out.get(pid, [])) >= n:
+            continue
+        pos = row.get("position") or ""
+        try:
+            pts = _score(to_scoring_stats(row, pos), pos, league)
+            out.setdefault(pid, []).append(round(pts, 1))
+        except Exception:
+            pass
+    return out
+
 
 # ---------------------------------------------------------------------------
 # Routes
@@ -333,12 +443,38 @@ def get_assistant(week: int | None = None):
     fa_by_name     = {p["player_name"].lower(): p for p in fa_proj}
     roster_by_name = {p["player_name"].lower(): p for p in ros_proj}
 
+    from scoring import load_league as _ll
+    _league      = _ll()
+    _stats_df    = nflverse.player_stats([season])
+    _sched_df    = nflverse.schedules([season])
+    _recent      = _build_recent_scores(_stats_df, week, _league)
+    _depth       = _build_depth_lookup(season)
+
     def _fmt(p: dict) -> str:
         pts    = p.get("projected_points") or 0
         status = p.get("status", "")
+        pos    = p.get("position", "")
         bye    = " [BYE]" if p.get("on_bye") else ""
         s_flag = f" [{status.upper()}]" if status and status not in ("active", "") else ""
-        return f"{p['player_name']} ({p['position']}, {p.get('team', '?')}) {pts:.1f}pts{s_flag}{bye}"
+        extras: list[str] = []
+        # Depth chart
+        depth_rank = _depth.get(p.get("player_id", ""), None)
+        if depth_rank is not None and depth_rank > 1:
+            extras.append(f"BACKUP #{depth_rank} on depth chart")
+        # Matchup quality
+        mf = p.get("matchup_factor", 1.0)
+        if pos.upper() in ("QB", "RB", "WR", "TE") and abs(mf - 1.0) > 0.05:
+            extras.append(_matchup_label(mf, pos))
+        # Recent form
+        scores = _recent.get(p.get("player_id", ""), [])
+        if scores:
+            extras.append(f"last {len(scores)} games: {', '.join(str(s) for s in scores)}")
+        # Weather
+        wx = _weather_str(p.get("team", ""), week, _sched_df)
+        if wx:
+            extras.append(f"wx: {wx}")
+        base = f"{p['player_name']} ({pos}, {p.get('team', '?')}) {pts:.1f}pts{s_flag}{bye}"
+        return base + (" — " + "; ".join(extras) if extras else "")
 
     roster_lines = "\n".join(f"  {_fmt(p)}" for p in ros_proj)
     # Send up to 60 FAs to Claude — covers all positions with active players first
@@ -448,12 +584,34 @@ def post_assistant_chat(req: _ChatRequest):
             -(p.get("projected_points") or 0),
         ))
 
+    from scoring import load_league as _ll
+    _league   = _ll()
+    _stats_df = nflverse.player_stats([season])
+    _sched_df = nflverse.schedules([season])
+    _recent   = _build_recent_scores(_stats_df, week, _league)
+    _depth    = _build_depth_lookup(season)
+
     def _fmt(p: dict) -> str:
         pts    = p.get("projected_points") or 0
         status = p.get("status", "")
+        pos    = p.get("position", "")
         bye    = " [BYE]" if p.get("on_bye") else ""
         s_flag = f" [{status.upper()}]" if status and status not in ("active", "") else ""
-        return f"{p['player_name']} ({p['position']}, {p.get('team','?')}) {pts:.1f}pts{s_flag}{bye}"
+        extras: list[str] = []
+        depth_rank = _depth.get(p.get("player_id", ""), None)
+        if depth_rank is not None and depth_rank > 1:
+            extras.append(f"BACKUP #{depth_rank} on depth chart")
+        mf = p.get("matchup_factor", 1.0)
+        if pos.upper() in ("QB", "RB", "WR", "TE") and abs(mf - 1.0) > 0.05:
+            extras.append(_matchup_label(mf, pos))
+        scores = _recent.get(p.get("player_id", ""), [])
+        if scores:
+            extras.append(f"last {len(scores)} games: {', '.join(str(s) for s in scores)}")
+        wx = _weather_str(p.get("team", ""), week, _sched_df)
+        if wx:
+            extras.append(f"wx: {wx}")
+        base = f"{p['player_name']} ({pos}, {p.get('team','?')}) {pts:.1f}pts{s_flag}{bye}"
+        return base + (" — " + "; ".join(extras) if extras else "")
 
     roster_lines = "\n".join(f"  {_fmt(p)}" for p in ros_proj)
     fa_lines     = "\n".join(f"  {_fmt(p)}" for p in fa_proj[:60])

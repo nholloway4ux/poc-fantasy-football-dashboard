@@ -23,6 +23,9 @@ export default function App() {
             <Route path="/assistant" element={<AssistantPage />} />
             <Route path="/backtest"  element={<BacktestPage />} />
           </Routes>
+          <p className="text-center text-[11px] mt-6" style={{ color: '#ffffff' }}>
+            version {__APP_VERSION__}
+          </p>
         </div>
       </WeekProvider>
     </BrowserRouter>
