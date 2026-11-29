@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { BacktestResponse, BacktestWeek } from '../types'
 import { SkeletonCard } from '../components/SkeletonCard'
-import { CONDENSED, HEADER } from '../components/PlayerCard'
+import { HEADER } from '../components/PlayerCard'
 
 const CHART_H = 160
 const BAR_W = 16

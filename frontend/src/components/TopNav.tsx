@@ -11,7 +11,6 @@ const TABS = [
   { path: '/backtest',  label: 'Analysis',  end: false },
 ]
 
-const NFL_WEEKS = Array.from({ length: 18 }, (_, i) => i + 1)
 
 export function TopNav() {
   const { week, setWeek, currentWeek } = useWeek()

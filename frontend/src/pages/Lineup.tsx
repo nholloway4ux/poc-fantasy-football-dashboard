@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useWeek } from '../WeekContext'
 import type { LineupResponse, TeamInfo } from '../types'
-import { PlayerCard, HEADER, CONDENSED } from '../components/PlayerCard'
+import { PlayerCard, HEADER } from '../components/PlayerCard'
 import { SkeletonCard } from '../components/SkeletonCard'
 
 const SLOT_ORDER = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'D'] as const
