@@ -1,0 +1,28 @@
+[project]
+name = "fantasy-lineup"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pulp>=2.9",
+    "yfpy>=4.3",
+    "python-dotenv>=1.0",
+    "anthropic>=0.40",
+    "httpx>=0.27",
+    "nflreadpy>=0.1",
+    "polars>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100

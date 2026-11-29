@@ -1,0 +1,84 @@
+{
+  "league_name": "Euless Dragons",
+  "yahoo_league_id": "703668",
+  "platform": "yahoo",
+  "scoring_type": "head_to_head",
+  "fractional_points": true,
+  "negative_points": true,
+  "roster": {
+    "starters": {"QB": 1, "RB": 2, "WR": 2, "TE": 1, "K": 1, "DEF": 1, "D": 1},
+    "bench": 3,
+    "d_eligible_positions": ["DL", "LB", "DB"]
+  },
+  "scoring": {
+    "offense": {
+      "completions": 0.5,
+      "pass_yards": {"yards_per_point": 35, "bonus_at": 350, "bonus_points": 5},
+      "pass_td": 6,
+      "interceptions": -3,
+      "rush_attempts": 0.5,
+      "rush_yards": {"yards_per_point": 15, "bonus_at": 150, "bonus_points": 5},
+      "rush_td": 6,
+      "receptions": 1,
+      "rec_yards": {"yards_per_point": 15, "bonus_at": 150, "bonus_points": 5},
+      "rec_td": 6,
+      "return_yards": {"yards_per_point": 25},
+      "return_td": 7,
+      "two_point_conversions": 2,
+      "fumbles": -0.5,
+      "fumbles_lost": -2,
+      "off_fumble_return_td": 7
+    },
+    "kicker": {
+      "fg_0_19": 3,
+      "fg_20_29": 3,
+      "fg_30_39": 3.5,
+      "fg_40_49": 5,
+      "fg_50_plus": 6,
+      "fg_miss_0_19": -4,
+      "fg_miss_20_29": -3,
+      "fg_miss_30_39": -2,
+      "fg_miss_40_49": -1,
+      "fg_miss_50_plus": -0.5,
+      "pat_made": 1,
+      "pat_miss": -5
+    },
+    "team_defense": {
+      "sack": 3,
+      "interception": 3,
+      "fumble_recovery": 2,
+      "td": 7,
+      "safety": 3,
+      "block_kick": 3,
+      "return_td": 7,
+      "xp_returned": 2,
+      "points_allowed": [
+        {"max": 0, "points": 20},
+        {"max": 6, "points": 15},
+        {"max": 13, "points": 10},
+        {"max": 20, "points": 7},
+        {"max": 27, "points": 3},
+        {"max": 34, "points": -1},
+        {"max": 9999, "points": -5}
+      ]
+    },
+    "idp": {
+      "tackle_solo": 1.5,
+      "tackle_assist": 1,
+      "sack": 4,
+      "interception": 3,
+      "forced_fumble": 3,
+      "fumble_recovery": 3,
+      "td": 7,
+      "safety": 3,
+      "pass_defended": 1,
+      "block_kick": 3,
+      "xp_returned": 2
+    }
+  },
+  "assumptions": [
+    "Yardage thresholds (e.g. 350 passing, 150 rushing/receiving) are read as a flat bonus ON TOP of per-yard points, as Yahoo applies them. Verify against a real week.",
+    "Yardage points are prorated (fractional points are enabled).",
+    "'D' slot accepts DL, LB and DB; 'DEF' is the team defense."
+  ]
+}

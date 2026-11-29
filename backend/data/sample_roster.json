@@ -1,0 +1,398 @@
+{
+  "_comment": "Sample roster for Week 8, 2026. projected_points are week 7 actuals (via scoring.py). Replace with real projections in Phase 4.",
+  "season": 2026,
+  "week": 8,
+  "roster": [
+    {
+      "player_id": "00-0036442",
+      "player_name": "Joe Burrow",
+      "position": "QB",
+      "eligible_positions": ["QB"],
+      "team": "CIN",
+      "opponent": "PIT",
+      "projected_points": 38.0,
+      "status": "questionable",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0039851",
+      "player_name": "Drake Maye",
+      "position": "QB",
+      "eligible_positions": ["QB"],
+      "team": "NE",
+      "opponent": "MIA",
+      "projected_points": 32.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0035261",
+      "player_name": "Tony Pollard",
+      "position": "RB",
+      "eligible_positions": ["RB"],
+      "team": "TEN",
+      "opponent": "IND",
+      "projected_points": 36.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0039361",
+      "player_name": "Bucky Irving",
+      "position": "RB",
+      "eligible_positions": ["RB"],
+      "team": "TB",
+      "opponent": "ATL",
+      "projected_points": 24.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0040784",
+      "player_name": "Quinshon Judkins",
+      "position": "RB",
+      "eligible_positions": ["RB"],
+      "team": "CLE",
+      "opponent": "BAL",
+      "projected_points": 22.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0038543",
+      "player_name": "Jaxon Smith-Njigba",
+      "position": "WR",
+      "eligible_positions": ["WR"],
+      "team": "SEA",
+      "opponent": "DEN",
+      "projected_points": 28.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0039064",
+      "player_name": "Zay Flowers",
+      "position": "WR",
+      "eligible_positions": ["WR"],
+      "team": "BAL",
+      "opponent": "CLE",
+      "projected_points": 20.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0036410",
+      "player_name": "Tee Higgins",
+      "position": "WR",
+      "eligible_positions": ["WR"],
+      "team": "CIN",
+      "opponent": "PIT",
+      "projected_points": 18.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0037744",
+      "player_name": "Trey McBride",
+      "position": "TE",
+      "eligible_positions": ["TE"],
+      "team": "ARI",
+      "opponent": "LAR",
+      "projected_points": 20.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0025565",
+      "player_name": "Nick Folk",
+      "position": "K",
+      "eligible_positions": ["K"],
+      "team": "ATL",
+      "opponent": "NO",
+      "projected_points": 7.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "def-tb",
+      "player_name": "Tampa Bay",
+      "position": "DEF",
+      "eligible_positions": ["DEF"],
+      "team": "TB",
+      "opponent": "ATL",
+      "projected_points": 18.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0031898",
+      "player_name": "Alex Singleton",
+      "position": "LB",
+      "eligible_positions": ["LB"],
+      "team": "DEN",
+      "opponent": "SEA",
+      "projected_points": 24.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0037743",
+      "player_name": "Daxton Hill",
+      "position": "DB",
+      "eligible_positions": ["DB"],
+      "team": "CIN",
+      "opponent": "PIT",
+      "projected_points": 8.0,
+      "status": "active",
+      "headshot_url": null
+    }
+  ],
+  "free_agents": [
+    {
+      "player_id": "fa-rb-pollard",
+      "player_name": "Chuba Hubbard",
+      "position": "RB",
+      "eligible_positions": ["RB"],
+      "team": "CAR",
+      "opponent": "NO",
+      "projected_points": 18.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-rb-foreman",
+      "player_name": "Khalil Herbert",
+      "position": "RB",
+      "eligible_positions": ["RB"],
+      "team": "CHI",
+      "opponent": "MIN",
+      "projected_points": 15.2,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-rb-moss",
+      "player_name": "Zack Moss",
+      "position": "RB",
+      "eligible_positions": ["RB"],
+      "team": "CIN",
+      "opponent": "PIT",
+      "projected_points": 14.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-rb-wilson",
+      "player_name": "Jeff Wilson Jr.",
+      "position": "RB",
+      "eligible_positions": ["RB"],
+      "team": "MIA",
+      "opponent": "NE",
+      "projected_points": 12.8,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-rb-mattison",
+      "player_name": "Alexander Mattison",
+      "position": "RB",
+      "eligible_positions": ["RB"],
+      "team": "MIN",
+      "opponent": "CHI",
+      "projected_points": 11.5,
+      "status": "questionable",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-wr-moore",
+      "player_name": "Elijah Moore",
+      "position": "WR",
+      "eligible_positions": ["WR"],
+      "team": "CLE",
+      "opponent": "BAL",
+      "projected_points": 14.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-wr-aiyuk",
+      "player_name": "Cedrick Wilson Jr.",
+      "position": "WR",
+      "eligible_positions": ["WR"],
+      "team": "NO",
+      "opponent": "CAR",
+      "projected_points": 13.2,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0036963",
+      "player_name": "Amon-Ra St. Brown",
+      "position": "WR",
+      "eligible_positions": ["WR"],
+      "team": "DET",
+      "opponent": "GB",
+      "projected_points": 20.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-wr-patmon",
+      "player_name": "Zach Pascal",
+      "position": "WR",
+      "eligible_positions": ["WR"],
+      "team": "PHI",
+      "opponent": "DAL",
+      "projected_points": 10.8,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-te-schultz",
+      "player_name": "Juwan Johnson",
+      "position": "TE",
+      "eligible_positions": ["TE"],
+      "team": "NO",
+      "opponent": "CAR",
+      "projected_points": 13.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-te-conklin",
+      "player_name": "Durham Smythe",
+      "position": "TE",
+      "eligible_positions": ["TE"],
+      "team": "MIA",
+      "opponent": "NE",
+      "projected_points": 9.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0033106",
+      "player_name": "Jared Goff",
+      "position": "QB",
+      "eligible_positions": ["QB"],
+      "team": "DET",
+      "opponent": "GB",
+      "projected_points": 28.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-qb-pickett",
+      "player_name": "Kenny Pickett",
+      "position": "QB",
+      "eligible_positions": ["QB"],
+      "team": "PHI",
+      "opponent": "DAL",
+      "projected_points": 22.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-k-mcpherson",
+      "player_name": "Evan McPherson",
+      "position": "K",
+      "eligible_positions": ["K"],
+      "team": "CIN",
+      "opponent": "PIT",
+      "projected_points": 9.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-k-badgley",
+      "player_name": "Michael Badgley",
+      "position": "K",
+      "eligible_positions": ["K"],
+      "team": "DET",
+      "opponent": "GB",
+      "projected_points": 8.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "def-min",
+      "player_name": "Minnesota",
+      "position": "DEF",
+      "eligible_positions": ["DEF"],
+      "team": "MIN",
+      "opponent": "CHI",
+      "projected_points": 11.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-def-dal",
+      "player_name": "Dallas",
+      "position": "DEF",
+      "eligible_positions": ["DEF"],
+      "team": "DAL",
+      "opponent": "PHI",
+      "projected_points": 10.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-def-no",
+      "player_name": "New Orleans",
+      "position": "DEF",
+      "eligible_positions": ["DEF"],
+      "team": "NO",
+      "opponent": "CAR",
+      "projected_points": 9.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-dl-jones",
+      "player_name": "Grady Jarrett",
+      "position": "DL",
+      "eligible_positions": ["DL", "D"],
+      "team": "ATL",
+      "opponent": "TB",
+      "projected_points": 10.5,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-lb-littleton",
+      "player_name": "Cody Barton",
+      "position": "LB",
+      "eligible_positions": ["LB", "D"],
+      "team": "SEA",
+      "opponent": "LAR",
+      "projected_points": 9.8,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "00-0037259",
+      "player_name": "Micah McFadden",
+      "position": "LB",
+      "eligible_positions": ["LB", "D"],
+      "team": "NYG",
+      "opponent": "DAL",
+      "projected_points": 9.0,
+      "status": "active",
+      "headshot_url": null
+    },
+    {
+      "player_id": "fa-db-reid",
+      "player_name": "Marcus Epps",
+      "position": "DB",
+      "eligible_positions": ["DB", "D"],
+      "team": "LV",
+      "opponent": "KC",
+      "projected_points": 8.5,
+      "status": "active",
+      "headshot_url": null
+    }
+  ],
+  "matchup": {
+    "opponent_name": "Team Shark",
+    "opponent_projected": 128.5
+  }
+}
